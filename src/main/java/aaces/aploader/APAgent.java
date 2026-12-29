@@ -61,6 +61,9 @@ public class APAgent {
         }
 
         log("Transformers registered -- EqAP Version " + APBridge.getModVersion());
+
+        long maxHeapMB = Runtime.getRuntime().maxMemory() / (1024 * 1024);
+        log("[AP] Max Heap Size: " + maxHeapMB + " MB");
     }
 
     public static void log(String message) {
