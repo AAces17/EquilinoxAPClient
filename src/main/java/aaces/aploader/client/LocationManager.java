@@ -497,6 +497,7 @@ public class LocationManager {
     }
 
     public void queueLocation(int id){
+        if (this.queuedLocs.contains(id)) return;
         this.queuedLocs.add(id);
     }
 

@@ -70,7 +70,7 @@ import java.util.*;
 @SuppressWarnings("unchecked")
 public class APBridge {
 
-    private static final String modVersion = "0.2.2";
+    private static final String modVersion = "0.2.3";
 
     public static String host = "";
     public static String slot = "";
