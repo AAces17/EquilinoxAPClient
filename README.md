@@ -189,9 +189,33 @@ Adds this many 'Progressive DP/Min Bonus' items to the pool. Each one of these r
 If set to 0, at least one animal permit will almost certainly be in an early sphere (though this is still likely even if this option is nonzero).
 
 ### `size_checks`:
-Default: `true`.
+Default: `2`.
+Range: `0` - `3`.
 
-Include checks for breeding species of size 1.10 and size 1.20. Adds 288 checks.
+Include checks for breeding species of size 1.10 and/or size 1.20. Adds 144 or 288 checks.
+
+| Option      | Checks for size(s): |
+| ----------- | ----------- |
+| `0` | No size checks |
+| `1` | 1.10 and 1.20 |
+| `2` | Only 1.10 (default) |
+| `3` | Only 1.20 |
+
+### `biome_checks`:
+Default: `2`.
+Range: `0` - `4`.
+
+Include checks for spreading biomes. Percents are as displayed by the in-game eyedropper tool.
+Tile biome percents are only checked every few seconds, so the value may need
+to be held for a bit to actually send the check. Adds 10, 20, or 30 checks (there are ten biomes).
+
+| Option      | Checks at __ % |
+| ----------- | ----------- |
+| `0` | No biome checks |
+| `1` | 50 |
+| `2` | 90 (default) |
+| `3` | 50, 90 |
+| `4` | 30, 60, 90 |
 
 ## Goal / Check / Item Information
 
@@ -215,14 +239,14 @@ Currently, there are two types of checks that are always included:
 In the yaml, you have the option to turn on additional checks:
 
 <ul>
-  <li>Size Checks - breeding a species of size 1.10 is a check, and breeding a species of size 1.20 is a check, for each species (288 checks)</li>
+  <li>Size Checks - breeding a species of size 1.10 is a check, and/or breeding a species of size 1.20 is a check, for each species (144 or 288 checks)</li>
+  <li>Biome Checks - checks for hitting different levels of each biome; see option description for details (10, 20, or 30 checks)</li>
 </ul>
 
-Additional optional checks planned but not yet implemented: 
+Additional optional checks being considered but not yet implemented: 
 
 <ul>
   <li>More trait checks</li>
-  <li>Biome checks</li>
   <li>Species count checks</li>
 </ul>
 
@@ -297,19 +321,3 @@ Inside this folder should be your save files. Note that the game can not read th
 > Connection information is saved in your save file. Without the game, the .dat file alone is not enough to view it (ie, you can't just open the file in Notepad). But if someone else loads your save file in game, it will try to connect automatically.
 
 If you don't feel comfortable sharing these files in the public server, you are welcome to DM them to me on Discord instead (username `aaces17`).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
