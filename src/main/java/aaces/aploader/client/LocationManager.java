@@ -488,10 +488,6 @@ public class LocationManager {
         this.checkedLocs = new HashSet<>();
     }
 
-    public int numQueuedLocations(){
-        return this.queuedLocs.size();
-    }
-
     public boolean nonemptyQueue(){
         return !this.queuedLocs.isEmpty();
     }
@@ -499,6 +495,10 @@ public class LocationManager {
     public void queueLocation(int id){
         if (this.locQueued(id)) return;
         this.queuedLocs.add(id);
+    }
+
+    public List<Integer> getQueue(){
+        return this.queuedLocs;
     }
 
     public int popOldestLocation(){

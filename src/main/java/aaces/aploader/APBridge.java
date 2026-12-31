@@ -438,9 +438,11 @@ public class APBridge {
             }
 
             if(locationManager != null) {
-                writer.writeInt(locationManager.numQueuedLocations());
-                while (locationManager.nonemptyQueue()) {
-                    writer.writeInt(locationManager.popOldestLocation());
+                List<Integer> queue = new ArrayList<>(locationManager.getQueue());
+                writer.writeInt(queue.size());
+
+                for (int loc : queue) {
+                    writer.writeInt(loc);
                 }
             } else {
                 writer.writeInt(0);
