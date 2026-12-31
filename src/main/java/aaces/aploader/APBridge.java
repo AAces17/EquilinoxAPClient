@@ -70,7 +70,7 @@ import java.util.*;
 @SuppressWarnings("unchecked")
 public class APBridge {
 
-    private static final String modVersion = "0.2.3";
+    private static final String modVersion = "0.3.0";
 
     public static String host = "";
     public static String slot = "";
@@ -91,6 +91,10 @@ public class APBridge {
 
     public static Texture AP_ICON;
     public static Texture AP_COLOR;
+
+    private static final HashSet<Integer> pendingRemovals = new HashSet<>();
+    private static final int pendingRemovalsCap = 500;
+    private static int ticksSinceLastClear = 0;
 
 
 
@@ -141,6 +145,14 @@ public class APBridge {
                 inGameInit();
             }
         }
+
+        if(pendingRemovals.size() >= pendingRemovalsCap || ticksSinceLastClear > 1500){
+            processRemovedEntities();
+            //APAgent.log("Ticks since last clear: " + ticksSinceLastClear);
+            ticksSinceLastClear = 0;
+        }
+
+        ticksSinceLastClear++;
     }
 
 
@@ -210,6 +222,7 @@ public class APBridge {
     public static void onApplicationQuit(){
         APAgent.log("Cleaning up");
         APClient.tryDisconnect();
+        processRemovedEntities();
     }
 
 
@@ -712,6 +725,55 @@ public class APBridge {
         } else {
             return item.getLockedMouseover();
         }
+    }
+
+
+    /// Called when an entity is removed from the world.
+    /// Adds its ID to the list of pending removals, if it could have children.
+    /// @param removedEntity the removed entity
+    public static void onEntityRemoval(Entity removedEntity){
+        String removedEntityType = removedEntity.getBlueprint().getName();
+
+        if(removedEntityType.equalsIgnoreCase("Apple") ||
+                removedEntityType.equalsIgnoreCase("Orange") ||
+                removedEntityType.equalsIgnoreCase("Coconut") ||
+                removedEntityType.equalsIgnoreCase("Mango") ||
+                removedEntityType.equalsIgnoreCase("Nut") ||
+                removedEntityType.equalsIgnoreCase("Banana")){
+            return;
+        }
+
+        pendingRemovals.add(removedEntity.getId());
+    }
+
+
+    /// Called when the set of {@link pendingRemovals} hits 500 entity IDs or 1500 game ticks pass, and before saving.
+    /// Nulls the parent reference in the {@link InformationComponent} of each living entity whose parent's
+    /// ID is in {@link pendingRemovals} to prevent the removed entity from remaining in memory.
+    public static void processRemovedEntities(){
+        if (pendingRemovals.isEmpty()) {
+            return;
+        }
+        //debug();
+        Map<Integer, Entity> entitiesMap = GameManager.getWorld().getEntityGrid().getWorldEntities();
+
+        int cleared = 0;
+        for (Entity entity : entitiesMap.values()) {
+            InformationComponent info = (InformationComponent) entity.getComponent(ComponentType.INFO);
+
+            if (info != null) {
+                Entity parent = info.getParent();
+                if (parent != null && pendingRemovals.contains(parent.getId())){
+                    info.setParent(null);
+                    cleared++;
+                }
+            }
+        }
+
+        APAgent.log("Removed " + cleared + " parent references from " + entitiesMap.size() + " entities, " +
+                "after " + pendingRemovals.size() + " species were removed.");
+
+        pendingRemovals.clear();
     }
 
 

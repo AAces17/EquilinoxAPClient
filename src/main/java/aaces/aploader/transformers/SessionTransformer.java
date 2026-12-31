@@ -61,6 +61,18 @@ public class SessionTransformer implements ClassFileTransformer {
                             Opcodes.ASM9,
                             mv
                     ) {
+                        @Override
+                        public void visitCode(){
+                            super.visitCode();
+
+                            super.visitMethodInsn(
+                                    Opcodes.INVOKESTATIC,
+                                    "aaces/aploader/APBridge",
+                                    "processRemovedEntities",
+                                    "()V",
+                                    false
+                            );
+                        }
 
                         @Override
                         public void visitMethodInsn(int opcode,

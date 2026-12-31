@@ -32,7 +32,8 @@ public class APAgent {
             new TextureManagerTransformer(),
             new StatsTransformer(),
             new SpeedUiTransformer(),
-            new ShopItemGuiTransformer()
+            new ShopItemGuiTransformer(),
+            new EntityTransformer()
     };
 
     public static void premain(
