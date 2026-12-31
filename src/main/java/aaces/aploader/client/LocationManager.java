@@ -497,7 +497,7 @@ public class LocationManager {
     }
 
     public void queueLocation(int id){
-        if (this.queuedLocs.contains(id)) return;
+        if (this.locQueued(id)) return;
         this.queuedLocs.add(id);
     }
 
@@ -507,6 +507,10 @@ public class LocationManager {
 
     public boolean locAlreadyChecked(int id){
         return this.checkedLocs.contains(id);
+    }
+
+    public boolean locQueued(int id) {
+        return this.queuedLocs.contains(id);
     }
 
     public void markChecked(int id){
