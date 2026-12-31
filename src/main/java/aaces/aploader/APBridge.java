@@ -45,6 +45,8 @@ import shops.LockedRequirementUi;
 import shops.ShopItem;
 import taskUi.TaskInfoFrameUi;
 import tasks.*;
+import terrains.Terrain;
+import terrains.TerrainVertex;
 import textures.Texture;
 import toolTips.ToolTipInfo;
 import toolbar.SlideInPanel;
@@ -55,6 +57,7 @@ import userInterfaces.*;
 import utils.BinaryReader;
 import utils.BinaryWriter;
 import utils.MyFile;
+import world.Chunk;
 import world.WorldConfigs;
 
 import java.io.IOException;
@@ -96,6 +99,9 @@ public class APBridge {
     private static final int pendingRemovalsCap = 500;
     private static int ticksSinceLastClear = 0;
 
+    public static Map<String, Float> maxBiomeLevels = new HashMap<>();
+    private static final int biomeCheckAfterTicks = 500;
+    private static int biomeTicker = biomeCheckAfterTicks;
 
 
 
@@ -153,6 +159,14 @@ public class APBridge {
         }
 
         ticksSinceLastClear++;
+
+        if(saveLoaded && inGameInitialized && SlotData.includeBiomeChecks()){
+            biomeTicker++;
+            if(biomeTicker > biomeCheckAfterTicks){
+                biomeTicker = 0;
+                processBiomeChecks();
+            }
+        }
     }
 
 
@@ -458,6 +472,13 @@ public class APBridge {
 
             SlotData.saveSlotData(writer);
 
+            Map<String, Float> biomeLevels = new HashMap<>(maxBiomeLevels);
+            writer.writeInt(biomeLevels.size());
+            for(String biome : biomeLevels.keySet()) {
+                writer.writeString(biome);
+                writer.writeFloat(biomeLevels.get(biome));
+            }
+
         } catch (IOException e) {
             APAgent.log("Couldn't save AP info!");
             APAgent.log("\t"+e.getMessage());
@@ -524,6 +545,16 @@ public class APBridge {
                 SlotData.loadDefaults();
             }
 
+            maxBiomeLevels.clear();
+            if(versionLastSavedOn >= 300) { // 0.3.0
+                int biomesCount = reader.readInt();
+                for(int i = 0; i < biomesCount; i++){
+                    String biome = reader.readString();
+                    float value = reader.readFloat();
+                    maxBiomeLevels.put(biome, value);
+                }
+            }
+
             APAgent.log("Trying to connect: host: "+host+", slot: "+slot+", password: "+password.replaceAll(".","*") + ", item index: "+itemManager.getIndex());
             client = APClient.tryConnect(host, slot, password, itemManager, locationManager, true);
         } catch (Exception e) {
@@ -536,6 +567,7 @@ public class APBridge {
             goaled = false;
             serverKnowsWeGoaled = false;
             SlotData.loadDefaults();
+            maxBiomeLevels.clear();
             sendNotification("Couldn't Load Saved AP Info!", "Try connecting from the AP menu in the toolbar, or create a new world.");
         }
         saveLoaded = true;
@@ -1136,6 +1168,86 @@ public class APBridge {
     public static int dpPerMinBonus(int bonusItemsReceived){
         int n = bonusItemsReceived;
         return 15 * n * (n + 1);
+    }
+
+
+    /// Finds the highest percent each biome hits across the world
+    /// @return a map between the biome (name) and its highest percent in the world
+    public static Map<String, Float> getBiomeLevels(){
+        APAgent.log("Fetching biome levels");
+        Chunk[] chunks = GameManager.getWorld().getChunks();
+
+        Map<String, Float> biomeMaxes = new HashMap<>();
+
+        for (Chunk chunk : chunks){
+            Terrain terrain = chunk.getTerrain();
+            try{
+                Field terrainVerticesField = Terrain.class.getDeclaredField("terrainVertices");
+                terrainVerticesField.setAccessible(true);
+                TerrainVertex[][] terrainVertices = (TerrainVertex[][]) terrainVerticesField.get(terrain);
+
+                for (TerrainVertex[] vertexVec : terrainVertices) {
+                    for (TerrainVertex vertex : vertexVec) {
+                        vertex.getBiomeAmounts().forEach((biome, a) ->
+                                biomeMaxes.merge(biome.toString(), vertex.getBiomePercent(biome), Math::max)
+                        );
+                    }
+                }
+
+            } catch (Exception e) {
+                APAgent.log("Error while getting terrain vertices: " + e.getMessage());
+            }
+        }
+
+        return biomeMaxes;
+    }
+
+
+    /// Tests the biome percents and sends the relevant check(s)
+    public static void processBiomeChecks(){
+        getBiomeLevels().forEach((biome, level) -> maxBiomeLevels.merge(biome, level, Math::max));
+        for (String biome : maxBiomeLevels.keySet()){
+            float value =  maxBiomeLevels.get(biome);
+
+            if (value >= 49.5 && SlotData.includeBiome50Checks()) {
+                int locId = LocationManager.BiomeAndValueToBiomeLocID.get(biome + "50");
+                if(!locationManager.locAlreadyChecked(locId) && !locationManager.locQueued(locId)){
+                    APAgent.log("Trying to send 'Biome 50%' check for " + biome);
+                    if (sendCheck(locId)){
+                        sendNotification("Biome spread check sent!", "50% check for " + biome + " sent.");
+                    }
+                }
+            }
+
+            if (value >= 89.5 && SlotData.includeBiome90Checks()) {
+                int locId = LocationManager.BiomeAndValueToBiomeLocID.get(biome + "90");
+                if(!locationManager.locAlreadyChecked(locId) && !locationManager.locQueued(locId)){
+                    APAgent.log("Trying to send 'Biome 90%' check for " + biome);
+                    if (sendCheck(locId)){
+                        sendNotification("Biome spread check sent!", "90% check for " + biome + " sent.");
+                    }
+                }
+            }
+
+            if (value >= 29.5 && SlotData.includeBiome3060Checks()) {
+                int locId = LocationManager.BiomeAndValueToBiomeLocID.get(biome + "30");
+                if(!locationManager.locAlreadyChecked(locId) && !locationManager.locQueued(locId)){
+                    APAgent.log("Trying to send 'Biome 30%' check for " + biome);
+                    if (sendCheck(locId)){
+                        sendNotification("Biome spread check sent!", "30% check for " + biome + " sent.");
+                    }
+                }
+                if(value >= 59.5){
+                    locId = LocationManager.BiomeAndValueToBiomeLocID.get(biome + "60");
+                    if(!locationManager.locAlreadyChecked(locId) && !locationManager.locQueued(locId)){
+                        APAgent.log("Trying to send 'Biome 60%' check for " + biome);
+                        if (sendCheck(locId)){
+                            sendNotification("Biome spread check sent!", "60% check for " + biome + " sent.");
+                        }
+                    }
+                }
+            }
+        }
     }
 
 

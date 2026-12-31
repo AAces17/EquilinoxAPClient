@@ -24,6 +24,7 @@ public class SlotData {
     public int free_evolution;
 
     public int size_checks;
+    public int biome_checks;
 
     public static boolean tasksRewardDP(){
         return tasksRewardDP;
@@ -35,6 +36,22 @@ public class SlotData {
 
     public static boolean includeSize120Checks() {
         return sizeChecks == 1 || sizeChecks == 3;
+    }
+
+    public static boolean includeBiomeChecks(){
+        return biomeChecks >= 1;
+    }
+
+    public static boolean includeBiome50Checks(){
+        return biomeChecks == 1 || biomeChecks == 3;
+    }
+
+    public static boolean includeBiome3060Checks(){
+        return biomeChecks == 4;
+    }
+
+    public static boolean includeBiome90Checks(){
+        return biomeChecks >= 2;
     }
 
     public static boolean freeEvolution() {
@@ -96,6 +113,7 @@ public class SlotData {
             writer.writeBoolean(freeEvolution);
 
             writer.writeInt(sizeChecks);
+            writer.writeInt(biomeChecks);
 
             writer.writeInt(startingDP);
             writer.writeInt(itempoolDP);
@@ -127,8 +145,10 @@ public class SlotData {
 
             if(versionLastSavedOn >= 300){
                 sizeChecks = reader.readInt();
+                biomeChecks = reader.readInt();
             } else {
                 sizeChecks = reader.readBoolean() ? 1 : 0;
+                biomeChecks = 0;
             }
 
             startingDP = reader.readInt();
@@ -173,6 +193,7 @@ public class SlotData {
         tasksRewardDP = false;
         freeEvolution = true;
         sizeChecks = 0; // needs to be false to avoid trying to send a check not configured
+        biomeChecks = 0;
 
         startingDP = 5000;
         itempoolDP = 150000;
@@ -222,6 +243,12 @@ public class SlotData {
             //Could also add "don't ask again for this world" or something, that shouldn't be hard at all.
             //The hardest part of all that would literally just be the pop up, and stopping the game from running while
             // the pop up is open.
+        }
+
+        if (apworldVersion >= 300) {
+            biomeChecks = client.slotData.biome_checks;
+        } else {
+            biomeChecks = 0;
         }
 
         if (apworldVersion >= 200) {

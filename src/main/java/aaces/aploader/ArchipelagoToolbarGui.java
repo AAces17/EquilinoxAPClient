@@ -9,7 +9,6 @@ import gameManaging.GameManager;
 import guiRendering.GuiRenderData;
 import guis.GuiComponent;
 import mainGuis.ColourPalette;
-import mainGuis.UiSettings;
 import org.lwjgl.util.vector.Vector2f;
 import usefulUis.PaddedPanelUi;
 import userInterfaces.TextButtonUi;
@@ -17,6 +16,8 @@ import userInterfaces.TextFieldGui;
 
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Set;
+import java.util.StringJoiner;
 
 public class ArchipelagoToolbarGui extends GuiComponent {
 
@@ -118,15 +119,51 @@ public class ArchipelagoToolbarGui extends GuiComponent {
                     addLabel(0.6F - (width + offset), super.pixelsToRelativeY(370.0F),
                             "Goal Condition: Evolve "+(numRequired == speciesList.length ? "all" : numRequired) +
                                     " of the following " + speciesList.length + " species:");
-                    addLabel(0.6F - (width + offset), super.pixelsToRelativeY(400.0F),
-                            "    " + speciesNeededString);
+                    addLabel(0.64F - (width + offset), super.pixelsToRelativeY(400.0F),
+                            "" + speciesNeededString);
                     addLabel(0.6F - (width + offset), super.pixelsToRelativeY(440.0F),
                             "Already evolved " + progress.size() + " of the required species:");
-                    addLabel(0.6F - (width + offset), super.pixelsToRelativeY(470.0F),
-                            "    " + progressString);
+                    addLabel(0.64F - (width + offset), super.pixelsToRelativeY(470.0F),
+                            "" + progressString);
                     break;
                 default:
                     break;
+            }
+
+            if(SlotData.includeBiomeChecks()){
+                APBridge.processBiomeChecks();
+                StringJoiner levels = new StringJoiner(", ");
+
+                if (SlotData.includeBiome3060Checks()) {
+                    levels.add("30").add("60");
+                }
+                if (SlotData.includeBiome50Checks()) {
+                    levels.add("50");
+                }
+                if (SlotData.includeBiome90Checks()) {
+                    levels.add("90");
+                }
+
+                String enabledLevels = levels.toString();
+                String maxNeededLevel = enabledLevels.substring(enabledLevels.length() - 2);
+
+                addLabel(0.6F - (width + offset), super.pixelsToRelativeY(530.0F),
+                        "Biome checks enabled for the following levels: " + enabledLevels + ".");
+                addLabel(0.64F - (width + offset), super.pixelsToRelativeY(560.0F),
+                        "Max levels reached ([x] = all checks sent): ");
+                Set<String> biomesWithLevels = APBridge.maxBiomeLevels.keySet();
+                int biomesWritten = 0;
+                for (String biome : biomesWithLevels) {
+                    int locIdOfHighestNeeded = LocationManager.BiomeAndValueToBiomeLocID.get(biome + maxNeededLevel);
+                    boolean done = locationManager.locAlreadyChecked(locIdOfHighestNeeded) || locationManager.locQueued(locIdOfHighestNeeded);
+                    addLabel(
+                            (biomesWritten > 4 ? 1.0F : 0.68f) - (width + offset),
+                            super.pixelsToRelativeY(590.0F + 30F * (biomesWritten % 5)),
+                            (done ? "[x] " : "[ ] ") + biome + ": " + Math.round(APBridge.maxBiomeLevels.get(biome))
+                            );
+
+                    biomesWritten++;
+                }
             }
         }
     }

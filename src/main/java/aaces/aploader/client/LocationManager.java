@@ -481,6 +481,53 @@ public class LocationManager {
             .build();
 
 
+    public static final Map<String, Integer> BiomeAndValueToBiomeLocID = ImmutableMap.<String, Integer>builder()
+            // ID: 41XYYY
+            // X = Biome id
+            // YYY = spread amount (90% = 090, etc)
+            .put("Grassland30", 410030)
+            .put("Grassland50", 410050)
+            .put("Grassland60", 410060)
+            .put("Grassland90", 410090)
+            .put("Woodland30", 411030)
+            .put("Woodland50", 411050)
+            .put("Woodland60", 411060)
+            .put("Woodland90", 411090)
+            .put("Snow30", 412030)
+            .put("Snow50", 412050)
+            .put("Snow60", 412060)
+            .put("Snow90", 412090)
+            .put("Jungle30", 413030)
+            .put("Jungle50", 413050)
+            .put("Jungle60", 413060)
+            .put("Jungle90", 413090)
+            .put("River Bed30", 414030)
+            .put("River Bed50", 414050)
+            .put("River Bed60", 414060)
+            .put("River Bed90", 414090)
+            .put("Swamp30", 415030)
+            .put("Swamp50", 415050)
+            .put("Swamp60", 415060)
+            .put("Swamp90", 415090)
+            .put("Forest30", 416030)
+            .put("Forest50", 416050)
+            .put("Forest60", 416060)
+            .put("Forest90", 416090)
+            .put("Tropical30", 417030)
+            .put("Tropical50", 417050)
+            .put("Tropical60", 417060)
+            .put("Tropical90", 417090)
+            .put("Lush30", 418030)
+            .put("Lush50", 418050)
+            .put("Lush60", 418060)
+            .put("Lush90", 418090)
+            .put("Desert30", 419030)
+            .put("Desert50", 419050)
+            .put("Desert60", 419060)
+            .put("Desert90", 419090)
+            .build();
+
+
 //endregion
 
     public LocationManager(){
