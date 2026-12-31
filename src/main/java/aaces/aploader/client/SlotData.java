@@ -29,8 +29,12 @@ public class SlotData {
         return tasksRewardDP;
     }
 
-    public static boolean includeSizeChecks() {
-        return sizeChecks;
+    public static boolean includeSize110Checks() {
+        return sizeChecks == 1 || sizeChecks == 2;
+    }
+
+    public static boolean includeSize120Checks() {
+        return sizeChecks == 1 || sizeChecks == 3;
     }
 
     public static boolean freeEvolution() {
@@ -80,9 +84,9 @@ public class SlotData {
         }
     }
 
-    public static boolean tasksRewardDP, freeEvolution, sizeChecks, ignoreOutdatedClient;
+    public static boolean tasksRewardDP, freeEvolution, ignoreOutdatedClient;
 
-    public static int startingDP, itempoolDP, goalCondition, dpPerMinBonusCount, evoGoalCount;
+    public static int startingDP, itempoolDP, goalCondition, dpPerMinBonusCount, evoGoalCount, sizeChecks, biomeChecks;
 
     public static String[] evoGoalSpecies;
 
@@ -90,7 +94,8 @@ public class SlotData {
         try{
             writer.writeBoolean(tasksRewardDP);
             writer.writeBoolean(freeEvolution);
-            writer.writeBoolean(sizeChecks);
+
+            writer.writeInt(sizeChecks);
 
             writer.writeInt(startingDP);
             writer.writeInt(itempoolDP);
@@ -119,7 +124,12 @@ public class SlotData {
         try{
             tasksRewardDP = reader.readBoolean();
             freeEvolution = reader.readBoolean();
-            sizeChecks = reader.readBoolean();
+
+            if(versionLastSavedOn >= 300){
+                sizeChecks = reader.readInt();
+            } else {
+                sizeChecks = reader.readBoolean() ? 1 : 0;
+            }
 
             startingDP = reader.readInt();
             itempoolDP = reader.readInt();
@@ -162,7 +172,7 @@ public class SlotData {
     public static void loadDefaults(){
         tasksRewardDP = false;
         freeEvolution = true;
-        sizeChecks = false; // needs to be false to avoid trying to send a check not configured
+        sizeChecks = 0; // needs to be false to avoid trying to send a check not configured
 
         startingDP = 5000;
         itempoolDP = 150000;
@@ -182,7 +192,8 @@ public class SlotData {
     public static long setCachedOnConnect(APClient client){
         tasksRewardDP = client.slotData.tasks_reward_dp == 1;
         freeEvolution = client.slotData.free_evolution == 1;
-        sizeChecks = client.slotData.size_checks == 1;
+
+        sizeChecks = client.slotData.size_checks;
 
         startingDP = client.slotData.starting_dp;
         itempoolDP = client.slotData.itempool_dp;

@@ -982,10 +982,10 @@ public class APBridge {
     private static void processNewSpeciesSize(String species, float size){
         if(!saveLoaded) return;
 
-        if(!SlotData.includeSizeChecks()) return;
+        if(!(SlotData.includeSize110Checks() || SlotData.includeSize120Checks())) return;
         if(SlotData.getGoalCondition() == GoalType.EVOLUTION && species.equals("Camel") && modVersionAtGeneration < 200) return;
 
-        if (size >= 1.195){
+        if (size >= 1.195 && SlotData.includeSize120Checks()){
             int locId = LocationManager.SpeciesAndSizeToSizeLocID.get(species + "1.20");
             if(!locationManager.locAlreadyChecked(locId)){
                 APAgent.log("Trying to send 'Size 1.20' check for " + species);
@@ -994,7 +994,7 @@ public class APBridge {
                 }
             }
         }
-        if (size >= 1.095){
+        if (size >= 1.095 && SlotData.includeSize110Checks()){
             int locId = LocationManager.SpeciesAndSizeToSizeLocID.get(species + "1.10");
             if(!locationManager.locAlreadyChecked(locId)){
                 APAgent.log("Trying to send 'Size 1.10' check for " + species);
