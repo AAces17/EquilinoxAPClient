@@ -177,7 +177,7 @@ public class ArchipelagoToolbarGui extends GuiComponent {
                 APAgent.log("Toolbar Connect button pressed");
                 if(!APBridge.saveLoaded) {
                     APBridge.sendNotification("Can't Connect This Way",
-                            "To connect, load an existing AP save or use the 'New World' button.");
+                            "To connect, load an existing AP save or use the 'New World' button.", true);
                     APAgent.log("No save loaded yet");
                     return;
                 }

@@ -27,22 +27,22 @@ public class ConnectResult {
             APAgent.log("Connection Failed: Invalid Password.");
 
             APBridge.sendNotification("[AP] Failed to Connect!",
-                    "Unable to connect to server (invalid password).");
+                    "Unable to connect to server (invalid password).", true);
         } else if (event.getResult() == ConnectionResult.IncompatibleVersion) {
             APAgent.log("Connection Failed: Server Sent Incompatible Version Error.");
 
             APBridge.sendNotification("[AP] Failed to Connect!",
-                    "Unable to connect to server (incompatible version). You are currently running version "+APBridge.getModVersion()+".");
+                    "Unable to connect to server (incompatible version). You are currently running version "+APBridge.getModVersion()+".", true);
         } else if (event.getResult() == ConnectionResult.InvalidSlot) {
             APAgent.log("Connection Failed: Invalid Slot Name. (this is case sensitive)");
 
             APBridge.sendNotification("[AP] Failed to Connect!",
-                    "Unable to connect to server (invalid slot).");
+                    "Unable to connect to server (invalid slot).", true);
         } else if (event.getResult() == ConnectionResult.SlotAlreadyTaken) {
             APAgent.log("Connection Failed: Room Slot has already been taken.");
 
             APBridge.sendNotification("[AP] Failed to Connect!",
-                    "Unable to connect to server (slot already taken).");
+                    "Unable to connect to server (slot already taken).", true);
         }
     }
 }

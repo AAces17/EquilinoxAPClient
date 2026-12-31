@@ -64,7 +64,7 @@ public class APClient extends Client {
     @Override
     public void onError(Exception ex) {
         String error = String.format("Connection error: %s", ex.getLocalizedMessage());
-        APBridge.sendNotification("Connection Error", "Archipelago Connection Error: " + ex.getLocalizedMessage());
+        APBridge.sendNotification("Connection Error", "Archipelago Connection Error: " + ex.getLocalizedMessage(), true);
         APAgent.log(error);
         Connecting = false;
     }

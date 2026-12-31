@@ -94,6 +94,7 @@ public class APBridge {
 
     public static Texture AP_ICON;
     public static Texture AP_COLOR;
+    public static Texture AP_RED;
 
     private static final HashSet<Integer> pendingRemovals = new HashSet<>();
     private static final int pendingRemovalsCap = 500;
@@ -121,6 +122,7 @@ public class APBridge {
 
         AP_ICON = initCustomTexture("archipelago-white-small.png");
         AP_COLOR = initCustomTexture("archipelago-color-icon.png");
+        AP_RED = initCustomTexture("archipelago-red.png");
         SlotData.loadDefaults();
 
         try{
@@ -568,7 +570,7 @@ public class APBridge {
             serverKnowsWeGoaled = false;
             SlotData.loadDefaults();
             maxBiomeLevels.clear();
-            sendNotification("Couldn't Load Saved AP Info!", "Try connecting from the AP menu in the toolbar, or create a new world.");
+            sendNotification("Couldn't Load Saved AP Info!", "Try connecting from the AP menu in the toolbar, or create a new world.", true);
         }
         saveLoaded = true;
     }
@@ -1278,8 +1280,14 @@ public class APBridge {
     /// Sends the player an in-game notification
     /// @param title the notification title text
     /// @param msg the notification body text
+    /// @param warning whether to use the red logo instead of the color logo
+    public static void sendNotification(String title, String msg, boolean warning){
+        EquilinoxGuis.notify(title, msg, warning ? AP_RED : AP_COLOR, null);
+    }
+
+    /// Sends the player an in-game notification with the standard color logo
     public static void sendNotification(String title, String msg){
-        EquilinoxGuis.notify(title, msg, AP_COLOR, null);
+        sendNotification(title, msg, false);
     }
 
 

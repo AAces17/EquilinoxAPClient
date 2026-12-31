@@ -236,7 +236,8 @@ public class SlotData {
 
             APBridge.sendNotification(
                     "Outdated Client!",
-                    "Server: " + apworldVersionString + " vs Client: " + APBridge.getModVersion()
+                    "Server: " + apworldVersionString + " vs Client: " + APBridge.getModVersion(),
+                    true
             );
 
             //TODO: Optionally stop world load? Should be as simple as setting APBridge.saveLoaded = false and quitting
